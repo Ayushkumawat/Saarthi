@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Next.js
+node_modules
+.next
+.env.local
+*.log
+
+# The app source lives in /lib. The Python template above ignores every lib/.
+!/lib/
+!/lib/**
+
