@@ -1,6 +1,7 @@
 import { customerPhone, userIdFromPhone } from "@/lib/data";
+import { geminiConfigured } from "@/lib/gemini-live";
 import { startCall } from "@/lib/engine";
-import { plivoOrigin, renderPlivo } from "@/lib/plivo-xml";
+import { plivoOrigin, renderGeminiStream, renderPlivo } from "@/lib/plivo-xml";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +19,12 @@ async function answer(req: Request): Promise<Response> {
     sunita: process.env.SUNITA_PHONE,
     ganesh: process.env.GANESH_PHONE,
   });
+  const origin = plivoOrigin(req);
+  if (geminiConfigured()) {
+    return new Response(renderGeminiStream(origin), { headers: { "Content-Type": "text/xml; charset=utf-8" } });
+  }
   const turn = startCall({ userId, kind: "in" });
-  const xml = renderPlivo(turn, plivoOrigin(req));
+  const xml = renderPlivo(turn, origin);
   return new Response(xml, { headers: { "Content-Type": "text/xml; charset=utf-8" } });
 }
 

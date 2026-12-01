@@ -7,6 +7,8 @@
     "start": "next start -p 3000"
   },
   "dependencies": {
+    "@google/genai": "^3.6.1",
+    "@vercel/functions": "^3.12.0",
     "next": "^15.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
@@ -15,6 +17,7 @@
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "@types/ws": "^8.18.2",
     "typescript": "^5.8.0"
   }
 }

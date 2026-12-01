@@ -34,6 +34,12 @@ export function renderPlivo(turn: Turn, origin: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?><Response><GetInput action="${next}" method="POST" inputType="speech" language="${speakLang(turn)}" speechTimeout="5" executionTimeout="12" redirect="true">${said}</GetInput><Redirect method="POST">${missed}</Redirect></Response>`;
 }
 
+export function renderGeminiStream(origin: string): string {
+  const ws = origin.replace(/^https:/, "wss:").replace(/^http:/, "ws:");
+  const url = esc(`${ws}/api/plivo/stream`);
+  return `<?xml version="1.0" encoding="UTF-8"?><Response><Stream bidirectional="true" keepCallAlive="true" streamTimeout="300" contentType="audio/x-l16;rate=16000" audioTrack="inbound">${url}</Stream></Response>`;
+}
+
 export function plivoOrigin(req: Request): string {
   const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000").split(",")[0].trim();
   const proto = (req.headers.get("x-forwarded-proto") || "https").split(",")[0].trim();
