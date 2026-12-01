@@ -87,7 +87,7 @@ function detectLang(text: string, fallback: Lang): Lang {
     last !== "none" &&
     last !== "hinglish" &&
     earlier.length > 0 &&
-    earlier.every((tag) => tag !== "none" && tag !== "hinglish" && tag !== last)
+    earlier.every((tag) => tag !== "hinglish" && tag !== last)
   ) {
     return last;
   }
