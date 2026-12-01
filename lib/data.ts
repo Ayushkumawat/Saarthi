@@ -12,7 +12,7 @@ export type Bill = {
 export type Payee = { id: string; name: string; phone: string };
 
 export type User = {
-  id: UserId;
+  id: string;
   name: string;
   phone: string;
   pin: string;
@@ -21,6 +21,16 @@ export type User = {
   usual: BillId;
   bills: Record<BillId, Bill>;
   payees: Payee[];
+};
+
+export type Registered = {
+  id: string;
+  phone: string;
+  pin: string;
+  name: string;
+  balance: number;
+  spentToday: number;
+  day: string;
 };
 
 const sunitaBills: Record<BillId, Bill> = {
@@ -64,6 +74,29 @@ export const USERS: Record<UserId, User> = {
 
 export const SAATHI_NUMBER = process.env.NEXT_PUBLIC_SAATHI_NUMBER || "912269988776";
 
+const liveUsers = new Map<string, User>();
+
+export function rememberUser(user: User) {
+  liveUsers.set(user.id, user);
+}
+
+export function findUser(id: string | null | undefined): User | null {
+  if (!id || id === "unknown") return null;
+  return liveUsers.get(id) || USERS[id as UserId] || null;
+}
+
+export function seeds(day: string): Registered[] {
+  return (["sunita", "ganesh"] as UserId[]).map((id) => ({
+    id,
+    phone: USERS[id].phone,
+    pin: USERS[id].pin,
+    name: USERS[id].name,
+    balance: USERS[id].balance,
+    spentToday: 0,
+    day,
+  }));
+}
+
 export const LIMIT_ONCE = 2000;
 export const LIMIT_DAY = 5000;
 
@@ -83,4 +116,24 @@ export function userIdFromPhone(from: string, extras?: Partial<Record<UserId, st
   if (tail === sunita || tail === phoneTail(USERS.sunita.phone)) return "sunita";
   if (tail === ganesh || tail === phoneTail(USERS.ganesh.phone)) return "ganesh";
   return "unknown";
+}
+
+export function accountUser(account: Pick<Registered, "id" | "phone" | "pin" | "name" | "balance">): User {
+  return {
+    id: account.id,
+    name: account.name.trim(),
+    phone: phoneTail(account.phone),
+    pin: account.pin,
+    lang: "hi",
+    balance: account.balance,
+    usual: "electricity",
+    bills: sunitaBills,
+    payees: [{ id: "ramesh", name: "Ramesh Kumar", phone: "9898989810" }],
+  };
+}
+
+export function customerPhone(fields: { from?: string | null; to?: string | null; direction?: string | null }): string {
+  const direction = (fields.direction || "").toLowerCase();
+  if (direction === "outbound") return fields.to || fields.from || "";
+  return fields.from || "";
 }

@@ -8,7 +8,7 @@ The people affected are elders, small shopkeepers, domestic workers, migrant wor
 The voice-first product
 Saathi is a payment assistant reached by calling one phone number. There's nothing to install. Register once with a mobile number and a 4-digit PIN, then top up the Saathi wallet (provided through a licensed payments partner).
 
-Call the number from the registered phone. Saathi recognises the caller and greets them in their language (Hindi, Marathi and others, including mixed speech). Say what you need: "Bijli ka bill bharna hai," "Recharge my phone for ₹299," or "Send ₹500 to 98xxxxxx10."
+Call the number from the registered phone. Saathi greets them in the language they are speaking, including Hinglish, and switches if they switch mid-sentence. Say what you need: "Bijli ka bill bharna hai," "Recharge my phone for ₹299," or "Send ₹500 to 98xxxxxx10."
 Saathi fetches the bill through Bharat Connect (BBPS) and reads it out: "Your electricity bill is ₹1,240, due on 5 December. Pay now?"
 
 Confirm safely. The caller says "yes" and enters their PIN on the keypad, so it is never spoken aloud. For money transfers, Saathi reads back the recipient's name before sending.
@@ -18,37 +18,37 @@ Why voice comes first
 Everyone can make a phone call. People who are uncomfortable with payment apps still speak on the phone every day. The number works on any phone, including a basic one with no data. Language and literacy - Speaking "bijli ka bill" in your own words is easier than finding the right option in a menu in a second language. Saathi also reads out the amounts, so no one has to read a bill.
 
 #The prompt
-Build a working web prototype of "Saathi", a voice-first bill-payment assistant that users reach by phone call. A real phone line isn't possible in a prototype, so simulate the call in the browser: a phone-style screen with a "Call Saathi" button, live captions, a large mic indicator, and an on-screen numeric keypad for PIN entry. Everything Saathi says is spoken aloud (text-to-speech) and shown as captions. Use mock data and a mock wallet. No real payments.
+Build a working web prototype of Saathi, a voice assistant people call to pay the household bills. A real phone line is not part of this prototype, so the call happens in the browser: a phone screen, live captions, a spoken reply, and a keypad for the PIN. Use a mock wallet. No real payments.
 
-This will be used by Elders, shopkeepers, domestic and migrant workers, and low-literacy households in India. They speak Hindi, Marathi, Tamil and mixed Hindi-English, with strong regional accents and short informal sentences, e.g. "bijli ka bill bharna hai", "mera recharge kar do 299 ka".
+The person calling is often an elder, a shopkeeper, or someone who would rather talk than use an app. They speak the way they speak at home. Short sentences. A strong accent. Hindi, Marathi, Tamil, English, or Hindi with English words dropped in: "bijli ka bill bharna hai", "mera recharge kar do 299 ka", "Ramesh ko 500 bhej do".
 
-Two pre-registered users: Sunita (Hindi) and Ganesh (Marathi). Each has a registered number, a 4-digit PIN, a ₹2,000 wallet balance, saved billers (electricity with consumer number, LPG, water, DTH, mobile), saved payees (name and number), and a preferred language. A "Call from: [number]" dropdown simulates caller recognition. An "unknown number" option makes Saathi say the number isn't registered and explain how to register.
+Language:
+Speak in the language the person is speaking right now. If they change language in the middle of a sentence, switch with them and answer in the language they landed on. If the sentence is Hinglish, Hindi mixed with words like please, bill, pay, or recharge, answer in that same Hindi. Do not switch to English-only just because an English word appeared. Match the meaning across languages: bijli, light bill, current, and electricity are the same bill. "Paise bhejo" and "pathva" both mean send money. Turn spoken numbers into digits: "do sau ninyanve" is 299.
 
-The voice Flow:
-Saathi recognises the number and greets in the saved language: "Namaste Sunita ji, main Saathi hoon. Aaj kya karna hai?"
-The user states an intent. Supported intents: pay a bill (electricity, gas, water, DTH), mobile recharge, send money, check balance, list upcoming bills, repeat, and talk to a human.
-If a detail is missing, ask one question at a time: "Kaunsa bill, bijli, gas ya paani?" or "Kitne ka recharge?"
-Fetch the bill from a mock BBPS JSON file (amount, due date, consumer name) and read it back: "Aapka bijli bill ₹1,240 hai, 5 December tak. Abhi bharein?"
-Accept yes/no in all languages (haan, ho, ho jaye, hoy / nahi, nako, illai). On yes: "Apna 4-digit PIN keypad par dabaiye." The PIN is entered only on the keypad, shown as dots, never spoken or captioned. Three wrong attempts block payment for that call.
-Deduct from the wallet and say: "Bhugtan ho gaya. ₹1,240 bijli bill ke liye. Aapka balance ₹760 hai." Show an SMS-style receipt card with a transaction ID.
-For money transfers, read back the recipient's name from a mock list before the PIN: "Ramesh Kumar ko ₹500 bhejne hain, sahi hai?"
-End with "Kuch aur kaam hai?" and then "Dhanyavaad. Namaste."
-A "Trigger reminder call" button makes Saathi call the user: "Namaste, aapka gas bill ₹900 Friday ko due hai. Bharun?" A "haan" leads straight to the PIN step.
+Greeting:
+Know the caller and greet them like someone who helps with the house, not like a menu. "Namaste Sunita ji, main Saathi hoon. Jaise ghar mein kisi ko bolte ho, waise bolo: bijli ka bill, recharge, ya paise bhejna. Aaj kya karna hai?"
+They can pay electricity, gas, water, or DTH, recharge a mobile, send money to a saved person, hear the balance, hear upcoming bills, ask for a repeat, or ask for a person.
+Sunita (Hindi) and Ganesh (Marathi) are the scripted callers. Anyone else who saves a name, mobile number, and PIN is greeted by that name. An unknown number is told how to register.
 
-Memory: Per user, remember billers, payees, usual payment dates and language in local storage. Offer saved options first: "Pichli baar jaise, bijli bill bharun?"
-Safeguards: Per-transfer limit ₹2,000 and daily limit ₹5,000. No payment without the PIN. Amounts above ₹1,000 are read back twice. Every payment produces an SMS-style alert card.
+The call:
+If a detail is missing, ask one small question. "Kaunsa bill, bijli, gas ya paani?" or "Kitne ka recharge?"
+Read the bill, then tell them you are asking them to say it again so the payment can be confirmed. "Aapka bijli bill 1240 rupaye hai, 5 December tak. 1240 rupaye. Payment confirm karne ke liye, yahi baat phir se boliye, ya haan boliye."
+Haan, ho, ho jaye, aam, or the same payment said again, moves to the PIN. "Apna 4-digit PIN keypad par dabaiye." The PIN is typed, shown as dots, and never spoken. Three wrong tries block payment for that call.
+Then say the payment is done, the amount, and the balance left, and show the receipt.
+For money sent to a person, say their name before the PIN. "Ramesh Kumar ko 500 rupaye bhejne hain. Payment confirm karne ke liye, naam aur rashi phir se boliye, ya haan boliye."
+Close with "Kuch aur kaam hai?" and then "Dhanyavaad. Namaste."
+A reminder call says the bill and asks them to confirm it the same way. Haan goes to the PIN.
 
-Use browser speech recognition with hi-IN, mr-IN, ta-IN and en-IN. Try the user's saved language first, and retry the others when confidence is low. Treat mixed-language speech as normal, and match intents by meaning across languages (bijli, vij, light bill and electricity all mean electricity; "paise bhejo" and "pathva" mean send money). Reply in the user's most recent language and switch if they switch. Convert spoken numbers in any of these languages into digits ("do sau ninyanve" becomes 299).
+If something is misheard, ask again. Do not guess a rupee amount. Noise, silence, and the other troubles stay as they already work:
+Silence, or words that did not come through: "Mujhe awaaz nahi aayi, kripya phir boliye." After three tries: "Main thodi der baad call karungi," then end the call.
+Noise, once it happens again: "Aas-paas shor hai, phone ke paas aur dheere boliye." Then the keypad: 1 electricity, 2 gas, 3 water, 4 recharge, 5 send money.
+A payment that is unclear: ask them to repeat it.
+"Nahi", "ruko", or "cancel" stops that payment and returns to "Aaj kya karna hai?"
+Something Saathi cannot do: "Yeh main abhi nahi kar sakti," then the short list of what she can do.
+Not enough money: say the balance and how much more is needed.
+Something unrelated to a payment: ask once if they want to pay. If they say no, end the call.
 
-things to remember - Silence for 5 seconds or if misheard (probably unrelated to the talk or payments) "Mujhe awaaz nahi aayi, kripya phir boliye." After three tries: "Main thodi der baad call karungi," then end the call.
-Low confidence or unclear speech: never guess on money. Repeat what it understood and ask for confirmation: "Aapne ₹299 kaha, sahi hai?"
-Noise: after repeated low confidence, say "Aas-paas shor hai, phone ke paas aur dheere boliye." Then offer keypad fallback: 1 electricity, 2 gas, 3 water, 4 recharge, 5 send money.
-Wrong or misheard input: at any time the user can say "nahi", "ruko" or "cancel" to stop and return to the main prompt.
-Unsupported request: "Yeh main abhi nahi kar sakti," followed by a short list of what Saathi can do.
-Insufficient balance: state the balance and the shortfall, then suggest adding money.
-Accents: accept variant spellings and common mispronunciations, and log low-confidence transcripts to the debug panel.
-
-If user asks something else unrealted to qurey politely ask them if they want to make a payment if they dont agree then hangup, 
+Safeguards stay: ₹2,000 in one payment, ₹5,000 in a day, no payment without the PIN, amounts above ₹1,000 read twice, and a receipt for every payment. 
 
 
 #The Impact

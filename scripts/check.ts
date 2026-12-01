@@ -47,6 +47,16 @@ must(turn.say.toLowerCase().includes("nahi kar"), "unsupported");
 turn = hear(turn.session, "kal school jaana hai");
 must(turn.session.step === "unrelated", "unrelated");
 
+turn = startCall({ userId: "sunita", kind: "in", balance: 2000, spentToday: 0 });
+turn = hear(turn.session, "please mera bijli bill pay kar do");
+must(turn.session.lang === "hi", "hinglish stays hindi");
+must(turn.say.toLowerCase().includes("phir se"), "hinglish confirm");
+
+turn = startCall({ userId: "sunita", kind: "in", balance: 2000, spentToday: 0 });
+turn = hear(turn.session, "bijli ka bill, pay the electricity bill");
+must(turn.session.lang === "en", "mid-sentence switch");
+must(turn.say.toLowerCase().includes("say it again"), "english confirm");
+
 let misses = startCall({ userId: "sunita", kind: "in" });
 misses = hear(misses.session, "");
 misses = hear(misses.session, "");

@@ -1,4 +1,4 @@
-import { userIdFromPhone } from "@/lib/data";
+import { customerPhone, userIdFromPhone } from "@/lib/data";
 import { unpack } from "@/lib/codec";
 import { hear, keypad, startCall } from "@/lib/engine";
 import { plivoOrigin, renderPlivo } from "@/lib/plivo-xml";
@@ -8,7 +8,11 @@ export const dynamic = "force-dynamic";
 async function turn(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const form = await req.formData().catch(() => null);
-  const from = String(form?.get("From") || form?.get("from") || "");
+  const from = customerPhone({
+    from: String(form?.get("From") || form?.get("from") || ""),
+    to: String(form?.get("To") || form?.get("to") || ""),
+    direction: String(form?.get("Direction") || form?.get("direction") || ""),
+  });
   const saved = unpack(url.searchParams.get("s"));
   if (!saved) {
     const opened = startCall({

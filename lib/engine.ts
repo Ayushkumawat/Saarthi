@@ -1,4 +1,4 @@
-import { LIMIT_DAY, LIMIT_ONCE, USERS, type BillId, type Lang, type User, type UserId } from "./data";
+import { LIMIT_DAY, LIMIT_ONCE, findUser, type BillId, type Lang, type User } from "./data";
 import { lines } from "./lines";
 
 export type Pending = {
@@ -11,7 +11,7 @@ export type Pending = {
 export type Step = "listen" | "confirm" | "pin" | "which" | "amount" | "payee" | "unrelated";
 
 export type Session = {
-  userId: UserId | null;
+  userId: string | null;
   lang: Lang;
   balance: number;
   spentToday: number;
@@ -31,6 +31,10 @@ export type Receipt = {
   detail: string;
   amount: number;
   balance: number;
+  purpose: string;
+  phone: string;
+  at: string;
+  kind: "pay" | "topup";
 };
 
 export type Turn = {
@@ -71,14 +75,43 @@ export function parseAmount(text: string): number | null {
 }
 
 function detectLang(text: string, fallback: Lang): Lang {
-  const t = text.toLowerCase();
-  if (/\b(nako|pathva|pathvay|karaycha|mala aikayla)\b/.test(t)) return "mr";
-  if (/\b(illai|venum|pannunga|thanni|vanakkam)\b/.test(t)) return "ta";
-  if (/\b(please|electricity|balance|send money|water bill|shall i)\b/.test(t) && !/\b(bijli|paani|bhejo|haan|nahi|rupaye|bill bhar)\b/.test(t)) {
-    return "en";
+  const parts = text
+    .toLowerCase()
+    .split(/[,.!?]| \band\b |\baur\b|\bphir\b|\bthen\b/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 2);
+  const tags = (parts.length ? parts : [text.toLowerCase()]).map(classifySpeech);
+  const last = tags[tags.length - 1];
+  const earlier = tags.slice(0, -1).filter((tag) => tag !== "none");
+  if (
+    last !== "none" &&
+    last !== "hinglish" &&
+    earlier.length > 0 &&
+    earlier.every((tag) => tag !== "none" && tag !== "hinglish" && tag !== last)
+  ) {
+    return last;
   }
-  if (/\b(bijli|paani|bhejo|haan|nahi|kya|hai|rupaye)\b/.test(t)) return fallback === "mr" || fallback === "ta" ? fallback : "hi";
-  return fallback;
+  if (tags.includes("hinglish")) return fallback === "mr" || fallback === "ta" ? fallback : "hi";
+  const picked = [...tags].reverse().find((tag) => tag !== "none" && tag !== "hinglish");
+  if (!picked) return fallback;
+  if (picked === "hi" && (fallback === "mr" || fallback === "ta")) return fallback;
+  return picked;
+}
+
+function classifySpeech(text: string): Lang | "hinglish" | "none" {
+  const hindi = /\b(bijli|bijali|paani|pani|bhej\w*|haan|nahi|nahin|kya|hai|hoon|main|mera|meri|aap|rupaye|karo|kar|bhar\w*|kitne|kaunsa|chahiye|paise|namaste|abhi|theek|thik|ka|ki|ke)\b/.test(text);
+  const english = /\b(please|electricity|balance|send|money|water|shall|pay|payment|what|today|my|your)\b/.test(text);
+  const marathi = /\b(nako|pathva|pathvay|karaycha|mala|aahe|tumcha|kay)\b/.test(text);
+  const tamil = /\b(illai|venum|pannunga|thanni|vanakkam|enna|naan)\b/.test(text);
+  const indic = marathi || tamil || hindi;
+  if (indic && english) return "hinglish";
+  if (marathi && !hindi && !tamil) return "mr";
+  if (tamil && !hindi && !marathi) return "ta";
+  if (hindi) return "hi";
+  if (english) return "en";
+  if (marathi) return "mr";
+  if (tamil) return "ta";
+  return "none";
 }
 
 function billOf(text: string): BillId | null {
@@ -160,7 +193,7 @@ function speak(session: Session, say: string, patch: Partial<Session> = {}, extr
 }
 
 function userOf(session: Session): User | null {
-  return session.userId ? USERS[session.userId] : null;
+  return findUser(session.userId);
 }
 
 function namesOf(user: User): string {
@@ -168,23 +201,26 @@ function namesOf(user: User): string {
 }
 
 export function startCall(opts: {
-  userId: UserId | "unknown";
+  userId: string;
   kind: "in" | "reminder";
   balance?: number;
   spentToday?: number;
+  lang?: Lang;
 }): Turn {
-  if (opts.userId === "unknown") {
-    const session = blank({ userId: null, lang: "hi", balance: 0, spentToday: 0 });
-    return speak(session, lines("hi").unknown, {}, { end: true });
+  const user = findUser(opts.userId);
+  if (!user) {
+    const lang = opts.lang || "hi";
+    const session = blank({ userId: null, lang, balance: 0, spentToday: 0 });
+    return speak(session, lines(lang).unknown, {}, { end: true });
   }
-  const user = USERS[opts.userId];
+  const lang = opts.lang || user.lang;
   const session = blank({
     userId: user.id,
-    lang: user.lang,
+    lang,
     balance: opts.balance ?? user.balance,
     spentToday: opts.spentToday ?? 0,
   });
-  const book = lines(user.lang);
+  const book = lines(lang);
   if (opts.kind === "reminder") {
     const bill = user.bills.gas;
     return speak(session, book.reminder(user.name, bill.amount), {
@@ -248,9 +284,31 @@ function onMiss(session: Session): Turn {
 function onConfirm(session: Session, said: string): Turn {
   const book = lines(session.lang);
   if (isNo(said) || isCancel(said)) return speak(session, book.stopped, { step: "listen", pending: null });
+  if (samePayment(session, said)) return askPin(session);
   if (isYes(said) && !billOf(said) && !isRecharge(said) && !isSend(said)) return askPin(session);
   if (taskOf(said)) return onListen({ ...session, step: "listen", pending: null }, said);
   return speak(session, book.yesNo);
+}
+
+function samePayment(session: Session, said: string): boolean {
+  const pending = session.pending;
+  if (!pending?.amount) return false;
+  if (pending.kind === "bill" && pending.billId) {
+    return billOf(said) === pending.billId && !isRecharge(said) && !isSend(said);
+  }
+  if (pending.kind === "recharge") {
+    if (!isRecharge(said)) return false;
+    const amount = parseAmount(said);
+    return amount == null || amount === pending.amount;
+  }
+  if (pending.kind === "transfer") {
+    if (!isSend(said)) return false;
+    const user = userOf(session);
+    const payee = user ? findPayee(user, said) : undefined;
+    const amount = parseAmount(said);
+    return Boolean(payee && payee.id === pending.payeeId && (amount == null || amount === pending.amount));
+  }
+  return false;
 }
 
 function onUnrelated(session: Session, said: string): Turn {
@@ -364,14 +422,19 @@ function checkPin(session: Session, pin: string): Turn {
   if (amount > session.balance || session.spentToday + amount > LIMIT_DAY) return askPin(session);
   const balance = session.balance - amount;
   const what = labelOf(session);
+  const purpose = purposeOf(session);
   const id = "S" + Date.now().toString().slice(-7);
   const say = book.paid(amount, what, balance, id);
   const receipt: Receipt = {
     id,
-    title: what,
-    detail: `${user.name} · ${id}`,
+    title: purpose,
+    detail: detailOf(session, user),
     amount,
     balance,
+    purpose,
+    phone: user.phone,
+    at: new Date().toISOString(),
+    kind: "pay",
   };
   return speak(
     session,
@@ -379,6 +442,30 @@ function checkPin(session: Session, pin: string): Turn {
     { balance, spentToday: session.spentToday + amount, step: "listen", pending: null, attempts: 0, payBlocked: false },
     { receipt },
   );
+}
+
+function purposeOf(session: Session): string {
+  const user = userOf(session);
+  const pending = session.pending;
+  if (!user || !pending) return "Payment";
+  if (pending.kind === "bill" && pending.billId) {
+    const names = { electricity: "Electricity bill", gas: "Gas bill", water: "Water bill", dth: "DTH bill" };
+    return names[pending.billId];
+  }
+  if (pending.kind === "recharge") return "Mobile recharge";
+  const payee = user.payees.find((p) => p.id === pending.payeeId);
+  return payee ? `Sent to ${payee.name}` : "Money sent";
+}
+
+function detailOf(session: Session, user: User): string {
+  const pending = session.pending;
+  if (pending?.kind === "bill" && pending.billId) return `Due ${user.bills[pending.billId].due}`;
+  if (pending?.kind === "recharge") return "Talk time on this mobile";
+  if (pending?.kind === "transfer") {
+    const payee = user.payees.find((p) => p.id === pending.payeeId);
+    return payee ? payee.name : "Saved person";
+  }
+  return "Payment";
 }
 
 function labelOf(session: Session): string {

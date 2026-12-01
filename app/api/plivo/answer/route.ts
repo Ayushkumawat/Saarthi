@@ -1,19 +1,19 @@
-import { userIdFromPhone } from "@/lib/data";
+import { customerPhone, userIdFromPhone } from "@/lib/data";
 import { startCall } from "@/lib/engine";
 import { plivoOrigin, renderPlivo } from "@/lib/plivo-xml";
 
 export const dynamic = "force-dynamic";
 
-async function readFrom(req: Request): Promise<string> {
+async function readParty(req: Request): Promise<string> {
   const url = new URL(req.url);
-  const fromQuery = url.searchParams.get("From") || url.searchParams.get("from") || "";
-  if (fromQuery) return fromQuery;
-  const form = await req.formData().catch(() => null);
-  return String(form?.get("From") || form?.get("from") || "");
+  const form = req.method === "GET" ? null : await req.formData().catch(() => null);
+  const pick = (name: string) =>
+    url.searchParams.get(name) || url.searchParams.get(name.toLowerCase()) || String(form?.get(name) || form?.get(name.toLowerCase()) || "");
+  return customerPhone({ from: pick("From"), to: pick("To"), direction: pick("Direction") });
 }
 
 async function answer(req: Request): Promise<Response> {
-  const from = await readFrom(req);
+  const from = await readParty(req);
   const userId = userIdFromPhone(from, {
     sunita: process.env.SUNITA_PHONE,
     ganesh: process.env.GANESH_PHONE,

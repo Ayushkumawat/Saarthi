@@ -36,7 +36,9 @@ export type Lines = {
 };
 
 const hi: Lines = {
-  greet: (name) => `Namaste ${name} ji, main Saathi hoon. Aaj kya karna hai?`,
+  greet: (name) => name
+    ? `Namaste ${name} ji, main Saathi hoon. Jaise ghar mein kisi ko bolte ho, waise bolo: bijli ka bill, recharge, ya paise bhejna. Aaj kya karna hai?`
+    : `Namaste ji, main Saathi hoon. Jaise ghar mein kisi ko bolte ho, waise bolo: bijli ka bill, recharge, ya paise bhejna. Aaj kya karna hai?`,
   unknown: "Yeh number register nahi hai. Ek baar apna mobile number aur 4 digit PIN save karvaiye, wallet mein paise jodiye, phir is number par call kijiye.",
   whatNow: "Aaj kya karna hai?",
   again: "Mujhe awaaz nahi aayi, kripya phir boliye.",
@@ -50,10 +52,10 @@ const hi: Lines = {
   pinWrong: (left) => `PIN galat hai. Phir se keypad par dabaiye. ${left} baar bache hain.`,
   pinBlocked: "Teen baar galat PIN. Is call par bhugtan band hai.",
   paid: (amount, what, balance, txn) => `Bhugtan ho gaya. ${amount} rupaye ${what} ke liye. Aapka balance ${balance} rupaye hai. Receipt ${txn}. Kuch aur kaam hai?`,
-  confirmBill: (what, amount, due, twice) => `Aapka ${what} ${amount} rupaye hai, ${due} tak.${twice ? ` ${amount} rupaye.` : ""} Abhi bharein?`,
-  confirmRecharge: (amount, twice) => `${amount} rupaye ka recharge.${twice ? ` ${amount} rupaye.` : ""} Karun?`,
-  confirmSend: (name, amount, twice) => `${name} ko ${amount} rupaye bhejne hain.${twice ? ` ${amount} rupaye.` : ""} Sahi hai?`,
-  usual: (what, amount, due, twice) => `Pichli baar jaise, ${what} ${amount} rupaye, ${due} tak.${twice ? ` ${amount} rupaye.` : ""} Abhi bharein?`,
+  confirmBill: (what, amount, due, twice) => `Aapka ${what} ${amount} rupaye hai, ${due} tak.${twice ? ` ${amount} rupaye.` : ""} Payment confirm karne ke liye, yahi baat phir se boliye, ya haan boliye.`,
+  confirmRecharge: (amount, twice) => `${amount} rupaye ka recharge.${twice ? ` ${amount} rupaye.` : ""} Payment confirm karne ke liye, yahi baat phir se boliye, ya haan boliye.`,
+  confirmSend: (name, amount, twice) => `${name} ko ${amount} rupaye bhejne hain.${twice ? ` ${amount} rupaye.` : ""} Payment confirm karne ke liye, naam aur rashi phir se boliye, ya haan boliye.`,
+  usual: (what, amount, due, twice) => `Pichli baar jaise, ${what} ${amount} rupaye, ${due} tak.${twice ? ` ${amount} rupaye.` : ""} Payment confirm karne ke liye, yahi baat phir se boliye, ya haan boliye.`,
   balance: (amount) => `Aapka balance ${amount} rupaye hai.`,
   upcoming: (text) => `Aane wale bill: ${text}.`,
   cannot: "Yeh main abhi nahi kar sakti.",
@@ -65,13 +67,15 @@ const hi: Lines = {
   limitDay: "Aaj ka limit 5000 rupaye hai. Aaj itna aur nahi bhej sakti.",
   noPayee: (names) => `Yeh naam meri list mein nahi hai. Main ${names} ko bhej sakti hoon.`,
   human: "Main aapka sandesh note kar leti hoon. Koi vyakti aapko call karega. Aaj kya karna hai?",
-  reminder: (name, amount) => `Namaste ${name} ji. Aapka gas bill ${amount} rupaye Friday ko due hai. Bharun?`,
-  yesNo: "Haan ya nahi?",
+  reminder: (name, amount) => `Namaste ${name} ji. Aapka gas bill ${amount} rupaye Friday ko due hai. Payment confirm karne ke liye, haan boliye, ya bill phir se boliye.`,
+  yesNo: "Mujhe saaf nahi samajh aaya. Payment confirm karne ke liye, wahi baat phir se boliye, ya haan ya nahi boliye.",
   goodbye: "Dhanyavaad. Namaste.",
 };
 
 const mr: Lines = {
-  greet: (name) => `Namaskar ${name} ji, mi Saathi aahe. Aaj kay karaycha aahe?`,
+  greet: (name) => name
+    ? `Namaskar ${name} ji, mi Saathi aahe. Ghari bolta tyach prakare sanga: light bill, recharge, ki paise pathvayche. Aaj kay karaycha aahe?`
+    : `Namaskar ji, mi Saathi aahe. Ghari bolta tyach prakare sanga: light bill, recharge, ki paise pathvayche. Aaj kay karaycha aahe?`,
   unknown: "Ha number register nahi aahe. Ekda mobile number ani 4 ankach PIN theva, wallet madhe paise taka, mag ya number la call kara.",
   whatNow: "Aaj kay karaycha aahe?",
   again: "Mala aikayla aala nahi, punha sanga.",
@@ -85,10 +89,10 @@ const mr: Lines = {
   pinWrong: (left) => `PIN chukicha aahe. Punha keypad var dabava. ${left} vela urale ahet.`,
   pinBlocked: "Teen vela chukicha PIN. Ya call var bhugtan band aahe.",
   paid: (amount, what, balance, txn) => `Paisa bharla. ${amount} rupaye ${what} sathi. Tumcha balance ${balance} rupaye aahe. Receipt ${txn}. Ajun kahi kaam aahe ka?`,
-  confirmBill: (what, amount, due, twice) => `Tumcha ${what} ${amount} rupaye aahe, ${due} paryant.${twice ? ` ${amount} rupaye.` : ""} Aata bharu?`,
-  confirmRecharge: (amount, twice) => `${amount} rupayancha recharge.${twice ? ` ${amount} rupaye.` : ""} Karu?`,
-  confirmSend: (name, amount, twice) => `${name} la ${amount} rupaye pathvayche aahet.${twice ? ` ${amount} rupaye.` : ""} Barobar aahe?`,
-  usual: (what, amount, due, twice) => `Magchya velesarakhe, ${what} ${amount} rupaye, ${due} paryant.${twice ? ` ${amount} rupaye.` : ""} Aata bharu?`,
+  confirmBill: (what, amount, due, twice) => `Tumcha ${what} ${amount} rupaye aahe, ${due} paryant.${twice ? ` ${amount} rupaye.` : ""} Payment confirm karnyasathi, te punha sanga, ki ho mhana.`,
+  confirmRecharge: (amount, twice) => `${amount} rupayancha recharge.${twice ? ` ${amount} rupaye.` : ""} Payment confirm karnyasathi, te punha sanga, ki ho mhana.`,
+  confirmSend: (name, amount, twice) => `${name} la ${amount} rupaye pathvayche aahet.${twice ? ` ${amount} rupaye.` : ""} Payment confirm karnyasathi, naav ani rakkam punha sanga, ki ho mhana.`,
+  usual: (what, amount, due, twice) => `Magchya velesarakhe, ${what} ${amount} rupaye, ${due} paryant.${twice ? ` ${amount} rupaye.` : ""} Payment confirm karnyasathi, te punha sanga, ki ho mhana.`,
   balance: (amount) => `Tumcha balance ${amount} rupaye aahe.`,
   upcoming: (text) => `Yenare bill: ${text}.`,
   cannot: "He mi aata karu shakat nahi.",
@@ -100,14 +104,16 @@ const mr: Lines = {
   limitDay: "Aajchi marvada 5000 rupaye aahe. Aaj itke paise nahi pathavu shakat.",
   noPayee: (names) => `He naav majhya list madhe nahi. Mi ${names} la pathavu shakte.`,
   human: "Mi tumcha sandesh lihun thevte. Koni tari tumhala call karnar. Aaj kay karaycha aahe?",
-  reminder: (name, amount) => `Namaskar ${name} ji. Tumcha gas bill ${amount} rupaye Friday la due aahe. Bharu?`,
-  yesNo: "Ho ka nako?",
+  reminder: (name, amount) => `Namaskar ${name} ji. Tumcha gas bill ${amount} rupaye Friday la due aahe. Payment confirm karnyasathi, ho mhana, ki bill punha sanga.`,
+  yesNo: "Spashta aikla nahi. Payment confirm karnyasathi, te punha sanga, ki ho ki nako mhana.",
   goodbye: "Dhanyavaad. Namaskar.",
 };
 
 const ta: Lines = {
   ...hi,
-  greet: (name) => `Vanakkam ${name}. Naan Saathi. Innaiku enna venum?`,
+  greet: (name) => name
+    ? `Vanakkam ${name}. Naan Saathi. Veetla pesura madhiri sollunga: current bill, recharge, illa panam anuppu. Innaiku enna venum?`
+    : `Vanakkam. Naan Saathi. Veetla pesura madhiri sollunga: current bill, recharge, illa panam anuppu. Innaiku enna venum?`,
   unknown: "Indha number register aagala. Oru thadava mobile number um 4-digit PIN um vechu, wallet la panam podunga, apram indha number ku call pannunga.",
   whatNow: "Innaiku enna venum?",
   again: "Enakku kevkala. Thirumba sollunga.",
@@ -121,10 +127,10 @@ const ta: Lines = {
   pinWrong: (left) => `PIN thappu. Thirumba keypad la podunga. Innum ${left} thadava.`,
   pinBlocked: "Moonu thadava thappu PIN. Indha call la payment mudiyathu.",
   paid: (amount, what, balance, txn) => `Payment aayiduchi. ${amount} rupaye ${what}. Balance ${balance} rupaye. Receipt ${txn}. Vera edhavathu venuma?`,
-  confirmBill: (what, amount, due, twice) => `Unga ${what} ${amount} rupaye, ${due} varai.${twice ? ` ${amount} rupaye.` : ""} Ippove pay pannattuma?`,
-  confirmRecharge: (amount, twice) => `${amount} rupaye recharge.${twice ? ` ${amount} rupaye.` : ""} Pannattuma?`,
-  confirmSend: (name, amount, twice) => `${name} kitta ${amount} rupaye anuppurathu.${twice ? ` ${amount} rupaye.` : ""} Sariya?`,
-  usual: (what, amount, due, twice) => `Kadandha maadhari, ${what} ${amount} rupaye, ${due} varai.${twice ? ` ${amount} rupaye.` : ""} Ippove pay pannattuma?`,
+  confirmBill: (what, amount, due, twice) => `Unga ${what} ${amount} rupaye, ${due} varai.${twice ? ` ${amount} rupaye.` : ""} Payment confirm panna, adhey thirumba sollunga, illa aam sollunga.`,
+  confirmRecharge: (amount, twice) => `${amount} rupaye recharge.${twice ? ` ${amount} rupaye.` : ""} Payment confirm panna, adhey thirumba sollunga, illa aam sollunga.`,
+  confirmSend: (name, amount, twice) => `${name} kitta ${amount} rupaye anuppurathu.${twice ? ` ${amount} rupaye.` : ""} Payment confirm panna, peyar um thogai yum thirumba sollunga, illa aam sollunga.`,
+  usual: (what, amount, due, twice) => `Kadandha maadhari, ${what} ${amount} rupaye, ${due} varai.${twice ? ` ${amount} rupaye.` : ""} Payment confirm panna, adhey thirumba sollunga, illa aam sollunga.`,
   balance: (amount) => `Unga balance ${amount} rupaye.`,
   upcoming: (text) => `Varugira bill: ${text}.`,
   cannot: "Idha naan ippo panna mudiyathu.",
@@ -136,14 +142,16 @@ const ta: Lines = {
   limitDay: "Innaiku limit 5000 rupaye. Inime anuppa mudiyathu.",
   noPayee: (names) => `Indha peyar list la illa. Naan ${names} kitta anuppuven.`,
   human: "Unga message note pannuren. Oru aal call pannuvaanga. Innaiku enna venum?",
-  reminder: (name, amount) => `Vanakkam ${name}. Unga gas bill ${amount} rupaye Friday ku due. Pay pannattuma?`,
-  yesNo: "Aam aa illai ya?",
+  reminder: (name, amount) => `Vanakkam ${name}. Unga gas bill ${amount} rupaye Friday ku due. Payment confirm panna, aam sollunga, illa bill thirumba sollunga.`,
+  yesNo: "Tharama kevkala. Payment confirm panna, adhey thirumba sollunga, illa aam illa illai sollunga.",
   goodbye: "Nandri. Vanakkam.",
 };
 
 const en: Lines = {
   ...hi,
-  greet: (name) => `Namaste ${name} ji. I am Saathi. What should we do today?`,
+  greet: (name) => name
+    ? `Namaste ${name} ji. I am Saathi. Say it the way you would at home: the light bill, a recharge, or money for someone. What should we do today?`
+    : `Namaste ji. I am Saathi. Say it the way you would at home: the light bill, a recharge, or money for someone. What should we do today?`,
   unknown: "This number is not registered. Save your mobile number and a 4 digit PIN once, add money to the wallet, then call this number.",
   whatNow: "What should we do today?",
   again: "I did not hear you. Please say it again.",
@@ -157,10 +165,10 @@ const en: Lines = {
   pinWrong: (left) => `That PIN is wrong. Try the keypad again. ${left} tries left.`,
   pinBlocked: "Three wrong PINs. Payment is blocked on this call.",
   paid: (amount, what, balance, txn) => `Payment done. ${amount} rupees for the ${what}. Your balance is ${balance} rupees. Receipt ${txn}. Anything else?`,
-  confirmBill: (what, amount, due, twice) => `Your ${what} is ${amount} rupees, due ${due}.${twice ? ` ${amount} rupees.` : ""} Pay now?`,
-  confirmRecharge: (amount, twice) => `Recharge for ${amount} rupees.${twice ? ` ${amount} rupees.` : ""} Shall I do it?`,
-  confirmSend: (name, amount, twice) => `Send ${amount} rupees to ${name}.${twice ? ` ${amount} rupees.` : ""} Is that right?`,
-  usual: (what, amount, due, twice) => `Same as last time, the ${what} is ${amount} rupees, due ${due}.${twice ? ` ${amount} rupees.` : ""} Pay now?`,
+  confirmBill: (what, amount, due, twice) => `Your ${what} is ${amount} rupees, due ${due}.${twice ? ` ${amount} rupees.` : ""} To confirm this payment, please say it again, or say yes.`,
+  confirmRecharge: (amount, twice) => `Recharge for ${amount} rupees.${twice ? ` ${amount} rupees.` : ""} To confirm this payment, please say it again, or say yes.`,
+  confirmSend: (name, amount, twice) => `Send ${amount} rupees to ${name}.${twice ? ` ${amount} rupees.` : ""} To confirm this payment, please say the name and amount again, or say yes.`,
+  usual: (what, amount, due, twice) => `Same as last time, the ${what} is ${amount} rupees, due ${due}.${twice ? ` ${amount} rupees.` : ""} To confirm this payment, please say it again, or say yes.`,
   balance: (amount) => `Your balance is ${amount} rupees.`,
   upcoming: (text) => `Upcoming bills: ${text}.`,
   cannot: "I cannot do that yet.",
@@ -172,8 +180,8 @@ const en: Lines = {
   limitDay: "Today's limit is 5000 rupees. I cannot send more today.",
   noPayee: (names) => `That name is not on my list. I can send to ${names}.`,
   human: "I have noted your message. A person will call you back. What should we do today?",
-  reminder: (name, amount) => `Namaste ${name} ji. Your gas bill of ${amount} rupees is due Friday. Shall I pay it?`,
-  yesNo: "Yes or no?",
+  reminder: (name, amount) => `Namaste ${name} ji. Your gas bill of ${amount} rupees is due Friday. To confirm this payment, say yes, or say the bill again.`,
+  yesNo: "I did not catch that. To confirm this payment, please say it again, or say yes or no.",
   goodbye: "Thank you. Namaste.",
 };
 

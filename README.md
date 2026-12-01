@@ -21,14 +21,13 @@ npm run dev
 
 ## Try the call
 
-1. Leave **Call from** on Sunita (Hindi, PIN 1234) or switch to Ganesh (Marathi, PIN 5678).
-2. Press **Call Saathi**.
-3. Say or type `bijli ka bill bharna hai`, then `haan`.
-4. Enter the PIN on the keypad. The balance drops and an SMS card appears.
-5. **Unknown number** is told how to register, and cannot pay.
-6. **Reminder call** starts from the gas bill and goes straight to the PIN.
+1. Choose Hindi, Marathi, Tamil, or English, then tap the lamp. No number is required. Sunita’s PIN is 1234. Ganesh’s is 5678.
+2. Say `bijli ka bill bharna hai`, then `haan`.
+3. Enter the PIN on the keypad. The balance drops and an SMS slip appears.
+4. Add money with the wallet buttons. The amount stays in this browser.
+5. Under **Call my phone**, add a registered mobile number and its 4-digit PIN. Saathi checks the PIN before ringing. With no Plivo keys, the page says `key not set`.
 
-Speech recognition uses the browser. If the mic is off, type in the box. The keypad also works: 1 electricity, 2 gas, 3 water, 4 recharge, 5 send money.
+The keypad also works when the line is noisy: 1 electricity, 2 gas, 3 water, 4 recharge, 5 send money.
 
 ## Vercel
 
@@ -44,5 +43,13 @@ Optional env, only if the caller’s real handset should be recognised:
 - `SUNITA_PHONE` last 10 digits
 - `GANESH_PHONE` last 10 digits
 - `NEXT_PUBLIC_SAATHI_NUMBER` the Plivo number shown on the page
+
+Optional, only for **Call me**:
+
+- `PLIVO_AUTH_ID`
+- `PLIVO_AUTH_TOKEN`
+- `PLIVO_FROM_NUMBER`
+
+If those are empty, Call me shows `key not set`. Talking on the page still works.
 
 The phone line uses Plivo speech and the keypad. It runs as normal serverless routes, so it deploys on Vercel. Bills and the wallet are mock. A wrong PIN three times blocks payment for that call. One payment cannot exceed ₹2,000, and a day cannot exceed ₹5,000.
