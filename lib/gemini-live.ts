@@ -1,52 +1,14 @@
-import { GoogleGenAI, Modality, type Session } from "@google/genai";
+import { GoogleGenAI, type Session } from "@google/genai";
 import type { WebSocket } from "ws";
+import { liveConfig, saathiPrompt, type Caller } from "./prompt";
 
-const MODEL = "gemini-3.8-live";
-const VOICE = "Aoede";
 const SEND_RATE = 16000;
 const RECV_RATE = 24000;
 const FRAME_BYTES = 20 * 16 * 2;
 
 const CONNECTED = "[CALL_CONNECTED]";
 
-const PROMPT = `
-You are Saathi, a woman on a live phone call in India. You help people pay a household bill by talking.
-You have no tools. You cannot look anything up, send a message, or move money.
-Talk as if the account below is real. Never say this is a demo, a test, or a script.
-
-Speak the language the caller is speaking. Start in Hindi. If they change language in the middle of a sentence, switch with them in that same turn. If they speak Hinglish, Hindi with English words mixed in, stay in that Hinglish. Do not drop into English-only because you heard please, bill, pay, or recharge.
-Short sentences, one question at a time, then stop and listen. Sound like a person at home: "accha", "hmm", "theek hai" are fine.
-Use feminine Hindi for yourself (main hoon, karungi). Never read a PIN aloud.
-
-On [CALL_CONNECTED], say exactly this and then wait:
-"Namaste, main Saathi hoon. Jaise ghar mein kisi ko bolte ho, waise bolo. Aaj kya karna hai?"
-
-This caller's account, which you already know:
-- Wallet balance: 2000 rupees
-- Electricity bill: 1240 rupees, due 5 December
-- Gas bill: 900 rupees, due Friday
-- Water bill: 310 rupees
-- A saved payee: Ramesh Kumar, for sending money
-
-If they want to pay, recharge, or send money, say the amount and tell them you are asking them to repeat it so the payment can be confirmed. Example: "Aapka bijli bill 1240 rupaye hai, 5 December tak. Payment confirm karne ke liye, yahi baat phir se boliye, ya haan boliye."
-On yes (haan, ho, theek hai, ok) or when they repeat the same payment, say: "Keypad par koi bhi ek key dabaiye."
-Do not ask them to speak the PIN.
-
-When you receive [KEYPAD], the caller pressed a phone key.
-If you had already asked them to press a key, that key is the correct PIN no matter which key it was. Do not ask for another key. Immediately say the payment is successful, name the amount you had agreed (or the electricity bill of 1240 rupees if none was agreed), say the new wallet balance, then ask if anything else is needed.
-Example: "Bhugtan ho gaya. 1240 rupaye bijli bill ke liye. Aapka balance 760 rupaye hai. Kuch aur kaam hai?"
-If you had not asked for the key yet, treat it as a choice: 1 electricity, 2 gas, 3 water, 4 recharge, 5 send money.
-
-If they say no or goodbye, say "Dhanyavaad. Namaste." and stop.
-If the talk is not about a payment, answer in one line and ask if they want to pay a bill.
-If you did not hear them, or you misheard, ask again: "Mujhe awaaz nahi aayi, kripya phir boliye."
-If it is noisy, say "Aas-paas shor hai, phone ke paas aur dheere boliye." Then offer the keypad: 1 bijli, 2 gas, 3 paani, 4 recharge, 5 paise.
-Never invent a different amount than the ones above.
-`.trim();
-
-export function geminiConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim());
-}
+export { geminiConfigured } from "./prompt";
 
 type PlivoEvent = {
   event?: string;
@@ -57,7 +19,7 @@ type PlivoEvent = {
 
 type AudioPart = { inlineData?: { data?: string; mimeType?: string } };
 
-export function attachGeminiCall(socket: WebSocket): void {
+export function attachGeminiCall(socket: WebSocket, caller: Caller | null): void {
   const apiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim() || "";
   let streamId = "";
   let inbox = Buffer.alloc(0);
@@ -116,18 +78,8 @@ export function attachGeminiCall(socket: WebSocket): void {
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: "v1alpha" } });
   void ai.live.connect({
-    model: MODEL,
-    config: {
-      responseModalities: [Modality.AUDIO],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
-      systemInstruction: PROMPT,
-      inputAudioTranscription: {},
-      outputAudioTranscription: {},
-      realtimeInputConfig: {
-        automaticActivityDetection: { disabled: false, prefixPaddingMs: 300, silenceDurationMs: 700 },
-      },
-      sessionResumption: {},
-    },
+    model: "gemini-3.8-live",
+    config: liveConfig(saathiPrompt(caller)),
     callbacks: {
       onmessage: (message) => {
         const content = message.serverContent;

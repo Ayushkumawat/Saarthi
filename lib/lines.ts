@@ -37,10 +37,10 @@ export type Lines = {
 
 const hi: Lines = {
   greet: (name) => name
-    ? `Namaste ${name} ji, main Saathi hoon. Jaise ghar mein kisi ko bolte ho, waise bolo: bijli ka bill, recharge, ya paise bhejna. Aaj kya karna hai?`
-    : `Namaste ji, main Saathi hoon. Jaise ghar mein kisi ko bolte ho, waise bolo: bijli ka bill, recharge, ya paise bhejna. Aaj kya karna hai?`,
-  unknown: "Yeh number register nahi hai. Ek baar apna mobile number aur 4 digit PIN save karvaiye, wallet mein paise jodiye, phir is number par call kijiye.",
-  whatNow: "Aaj kya karna hai?",
+    ? `Namaste ${name} ji, main Saathi hoon. Aaj kaunsa payment karna hai?`
+    : `Namaste ji, main Saathi hoon. Aaj kaunsa payment karna hai?`,
+  unknown: "Yeh number register nahi hai. Website par apna naam, mobile number aur PIN save kijiye, phir call kijiye.",
+  whatNow: "Aaj kaunsa payment karna hai?",
   again: "Mujhe awaaz nahi aayi, kripya phir boliye.",
   noise: "Aas-paas shor hai, phone ke paas aur dheere boliye. Ya keypad dabaiye: 1 bijli, 2 gas, 3 paani, 4 recharge, 5 paise bhejna.",
   later: "Main thodi der baad call karungi.",
@@ -74,10 +74,10 @@ const hi: Lines = {
 
 const mr: Lines = {
   greet: (name) => name
-    ? `Namaskar ${name} ji, mi Saathi aahe. Ghari bolta tyach prakare sanga: light bill, recharge, ki paise pathvayche. Aaj kay karaycha aahe?`
-    : `Namaskar ji, mi Saathi aahe. Ghari bolta tyach prakare sanga: light bill, recharge, ki paise pathvayche. Aaj kay karaycha aahe?`,
-  unknown: "Ha number register nahi aahe. Ekda mobile number ani 4 ankach PIN theva, wallet madhe paise taka, mag ya number la call kara.",
-  whatNow: "Aaj kay karaycha aahe?",
+    ? `Namaskar ${name} ji, mi Saathi aahe. Aaj konta payment karaycha aahe?`
+    : `Namaskar ji, mi Saathi aahe. Aaj konta payment karaycha aahe?`,
+  unknown: "Ha number register nahi aahe. Website var naav, mobile number ani PIN theva, mag call kara.",
+  whatNow: "Aaj konta payment karaycha aahe?",
   again: "Mala aikayla aala nahi, punha sanga.",
   noise: "Aaspaas awaaz aahe. Phone javal theva ani halka bola. Kimva keypad: 1 light, 2 gas, 3 pani, 4 recharge, 5 paise.",
   later: "Mi thodya velane call karte.",
@@ -112,10 +112,10 @@ const mr: Lines = {
 const ta: Lines = {
   ...hi,
   greet: (name) => name
-    ? `Vanakkam ${name}. Naan Saathi. Veetla pesura madhiri sollunga: current bill, recharge, illa panam anuppu. Innaiku enna venum?`
-    : `Vanakkam. Naan Saathi. Veetla pesura madhiri sollunga: current bill, recharge, illa panam anuppu. Innaiku enna venum?`,
-  unknown: "Indha number register aagala. Oru thadava mobile number um 4-digit PIN um vechu, wallet la panam podunga, apram indha number ku call pannunga.",
-  whatNow: "Innaiku enna venum?",
+    ? `Vanakkam ${name}. Naan Saathi. Innaiku endha payment venum?`
+    : `Vanakkam. Naan Saathi. Innaiku endha payment venum?`,
+  unknown: "Indha number register aagala. Website la peyar, mobile number, PIN save pannunga, apram call pannunga.",
+  whatNow: "Innaiku endha payment venum?",
   again: "Enakku kevkala. Thirumba sollunga.",
   noise: "Saththam adhigam. Phone kitta medhuva pesunga. Illana keypad: 1 current, 2 gas, 3 thanni, 4 recharge, 5 panam.",
   later: "Konjam neram kazhichu naan call pannuren.",
@@ -150,10 +150,10 @@ const ta: Lines = {
 const en: Lines = {
   ...hi,
   greet: (name) => name
-    ? `Namaste ${name} ji. I am Saathi. Say it the way you would at home: the light bill, a recharge, or money for someone. What should we do today?`
-    : `Namaste ji. I am Saathi. Say it the way you would at home: the light bill, a recharge, or money for someone. What should we do today?`,
-  unknown: "This number is not registered. Save your mobile number and a 4 digit PIN once, add money to the wallet, then call this number.",
-  whatNow: "What should we do today?",
+    ? `Namaste ${name} ji. I am Saathi. Which payment should we do today?`
+    : `Namaste ji. I am Saathi. Which payment should we do today?`,
+  unknown: "This number is not registered. Register your name, mobile number, and PIN on the website, then call again.",
+  whatNow: "Which payment should we do today?",
   again: "I did not hear you. Please say it again.",
   noise: "It is noisy around you. Come closer and speak softly. Or press 1 electricity, 2 gas, 3 water, 4 recharge, 5 send money.",
   later: "I will call you again in a little while.",

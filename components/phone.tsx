@@ -9,6 +9,7 @@ import {
   rememberUser,
   type Registered,
 } from "@/lib/data";
+import { BrowserLive } from "@/lib/browser-live";
 import { hear, keypad, startCall, type Receipt, type Session, type Turn } from "@/lib/engine";
 
 type Phase = "idle" | "opening" | "speaking" | "listening" | "pin" | "ended";
@@ -20,6 +21,18 @@ const STORE = "saathi-v3";
 const DEMO_WALLET = 2000;
 const TOP_UPS = [500, 1000, 2000];
 const WALLET_CAP = 50000;
+
+function publishPeople(rows: { name: string; phone: string; balance: number }[]) {
+  const people = rows
+    .filter((item) => item.name.trim().length >= 2 && item.phone)
+    .map((item) => ({ name: item.name, phone: item.phone, balance: item.balance }));
+  if (!people.length) return;
+  void fetch("/api/registry", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ people }),
+  }).catch(() => undefined);
+}
 
 const SPOKEN = [
   { name: "Hindi", native: "हिन्दी" },
@@ -338,6 +351,8 @@ export default function Phone() {
   const beginRef = useRef<() => void>(() => undefined);
   const takeRef = useRef<(text: string) => void>(() => undefined);
   const applyRef = useRef<(turn: Turn) => void>(() => undefined);
+  const liveRef = useRef<BrowserLive | null>(null);
+  const liveWho = useRef<"you" | "saathi" | null>(null);
 
   const spoken = SPOKEN[beat % SPOKEN.length];
   const clock = clockOn ? new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) : "9:41";
@@ -388,6 +403,7 @@ export default function Phone() {
     setEditing(!current);
     loadedRef.current = true;
     setReady(true);
+    publishPeople(saved.people);
   }, []);
 
   useEffect(() => {
@@ -410,6 +426,9 @@ export default function Phone() {
         try { rec.stop(); } catch { /* already stopped */ }
       }
       window.speechSynthesis?.cancel();
+      const live = liveRef.current;
+      liveRef.current = null;
+      void live?.stop();
     };
   }, []);
 
@@ -634,23 +653,41 @@ export default function Phone() {
   function needDetails(): boolean {
     if (currentRef.current && peopleRef.current.some((item) => item.id === currentRef.current)) return false;
     setEditing(true);
-    setNote({ tone: "bad", text: "Add your name, mobile number, and a PIN. Both phones use these same details." });
+    setNote({ tone: "bad", text: "Register your name, mobile number, and PIN on this website. Then you can take the call." });
     document.getElementById("identity")?.scrollIntoView({ behavior: "smooth", block: "center" });
     return true;
   }
 
-  function startTalk() {
-    const current = phaseRef.current;
-    if (current === "opening" || current === "speaking" || current === "listening" || current === "pin") return;
-    if (needDetails()) return;
-    const account = peopleRef.current.find((item) => item.id === currentRef.current);
-    if (!account) return;
+  function noteLive(who: "you" | "saathi", text: string) {
+    const clean = text.trim();
+    if (!clean) return;
+    const same = liveWho.current === who;
+    liveWho.current = who;
+    setLines((prev) => {
+      const last = prev[prev.length - 1];
+      if (same && last?.who === who) {
+        const next = [...prev];
+        const glue = last.text.endsWith(" ") || /^[,.!?।]/.test(clean) ? "" : " ";
+        next[next.length - 1] = { who, text: `${last.text}${glue}${clean}` };
+        return next;
+      }
+      return [...prev, { who, text: clean }];
+    });
+    if (who === "saathi") {
+      setCaption((prev) => {
+        if (!same) return clean;
+        const glue = prev.endsWith(" ") || /^[,.!?।]/.test(clean) ? "" : " ";
+        return `${prev}${glue}${clean}`;
+      });
+      setPhaseBoth("speaking");
+    } else {
+      setPhaseBoth("listening");
+    }
+  }
+
+  function engineTalk(account: Registered) {
     const user = accountUser(account);
     rememberUser(user);
-    speakGen.current += 1;
-    window.speechSynthesis?.cancel();
-    stopRec();
-    clearSilence();
     const turn = startCall({
       userId: user.id,
       kind: "in",
@@ -658,22 +695,74 @@ export default function Phone() {
       spentToday: account.day === today() ? account.spentToday : 0,
       lang: user.lang,
     });
+    later(200, () => {
+      if (phaseRef.current === "idle" || liveRef.current) return;
+      applyRef.current(turn);
+    });
+  }
+
+  async function startTalk() {
+    const current = phaseRef.current;
+    if (current === "opening" || current === "speaking" || current === "listening" || current === "pin") return;
+    if (needDetails()) return;
+    const account = peopleRef.current.find((item) => item.id === currentRef.current);
+    if (!account) return;
+    rememberUser(accountUser(account));
+    publishPeople(peopleRef.current);
+    speakGen.current += 1;
+    window.speechSynthesis?.cancel();
+    stopRec();
+    clearSilence();
     setLines([]);
     pinRef.current = "";
     setPin("");
     setInterim("");
     setMicNote("");
+    liveWho.current = null;
     setCallStarted(Date.now());
     setPhaseBoth("opening");
     setCaption("Picking up…");
-    later(680, () => {
-      if (phaseRef.current !== "opening") return;
-      applyRef.current(turn);
-    });
+
+    const live = new BrowserLive();
+    liveRef.current = live;
+    let connected = false;
+    try {
+      await live.start(
+        { name: account.name, phone: account.phone, balance: account.balance },
+        {
+          onLive: () => {
+            connected = true;
+            if (liveRef.current !== live || phaseRef.current === "idle") return;
+            setPhaseBoth("listening");
+          },
+          onCaption: (line) => {
+            if (liveRef.current !== live) return;
+            noteLive(line.who, line.text);
+          },
+          onError: () => {
+            if (liveRef.current !== live) return;
+            setMicNote("The voice connection stopped.");
+          },
+        },
+      );
+    } catch {
+      if (liveRef.current === live) liveRef.current = null;
+      await live.stop();
+      if (phaseRef.current === "idle") return;
+      engineTalk(account);
+      return;
+    }
+    if (!connected || liveRef.current !== live) {
+      if (liveRef.current === live) liveRef.current = null;
+      await live.stop();
+    }
   }
 
   function hangup() {
     speakGen.current += 1;
+    const live = liveRef.current;
+    liveRef.current = null;
+    void live?.stop();
     sessionRef.current = null;
     setPhaseBoth("idle");
     clearSilence();
@@ -689,6 +778,12 @@ export default function Phone() {
   }
 
   function press(digit: string) {
+    if (liveRef.current && phaseRef.current !== "idle" && phaseRef.current !== "ended") {
+      liveWho.current = "you";
+      setLines((prev) => [...prev, { who: "you", text: `Key ${digit}` }]);
+      liveRef.current.sendKey(digit);
+      return;
+    }
     const session = sessionRef.current;
     if (!session || phaseRef.current === "idle" || phaseRef.current === "ended" || phaseRef.current === "opening") return;
     if (phaseRef.current !== "pin") {
@@ -747,6 +842,7 @@ export default function Phone() {
         : `${name}, ₹2,000 has been added to your wallet for this demo.`,
     });
     persist(next, receiptsRef.current, account.id);
+    publishPeople(next);
     return account;
   }
 
@@ -759,13 +855,14 @@ export default function Phone() {
     if (needDetails()) return;
     const account = peopleRef.current.find((item) => item.id === currentRef.current);
     if (!account) return;
+    publishPeople(peopleRef.current);
     placingRef.current = true;
     setOutgoing({ phone: account.phone, phase: "placing", note: "" });
     try {
       const res = await fetch("/api/plivo/call", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to: account.phone }),
+        body: JSON.stringify({ to: account.phone, name: account.name, balance: account.balance }),
       });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
       if (!data?.ok) {
@@ -777,7 +874,7 @@ export default function Phone() {
         setOutgoing({
           phone: account.phone,
           phase: "ringing",
-          note: "Answer on that mobile. Say the bill, then enter the PIN on the keypad.",
+          note: "Answer on that mobile. She will ask which payment you need.",
         });
       }
     } catch {
@@ -1122,7 +1219,7 @@ export default function Phone() {
               <h3>Transactions</h3>
               <p>What this number paid for.</p>
               {mine.length === 0 ? (
-                <p className="empty">No payments yet. Answer Saathi and say “bijli ka bill”.</p>
+                <p className="empty">No payments yet.</p>
               ) : (
                 <ul>
                   {mine.map((item) => (

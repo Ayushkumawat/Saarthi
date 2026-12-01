@@ -34,10 +34,18 @@ export function renderPlivo(turn: Turn, origin: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?><Response><GetInput action="${next}" method="POST" inputType="speech" language="${speakLang(turn)}" speechTimeout="5" executionTimeout="12" redirect="true">${said}</GetInput><Redirect method="POST">${missed}</Redirect></Response>`;
 }
 
-export function renderGeminiStream(origin: string): string {
+export function renderGeminiStream(origin: string, caller: { name: string; phone: string; balance: number }): string {
   const ws = origin.replace(/^https:/, "wss:").replace(/^http:/, "ws:");
-  const url = esc(`${ws}/api/plivo/stream`);
-  return `<?xml version="1.0" encoding="UTF-8"?><Response><Stream bidirectional="true" keepCallAlive="true" streamTimeout="300" contentType="audio/x-l16;rate=16000" audioTrack="inbound">${url}</Stream></Response>`;
+  const url = new URL(`${ws}/api/plivo/stream`);
+  url.searchParams.set("phone", caller.phone);
+  url.searchParams.set("name", caller.name);
+  url.searchParams.set("balance", String(caller.balance));
+  return `<?xml version="1.0" encoding="UTF-8"?><Response><Stream bidirectional="true" keepCallAlive="true" streamTimeout="300" contentType="audio/x-l16;rate=16000" audioTrack="inbound">${esc(url.toString())}</Stream></Response>`;
+}
+
+export function renderUnregistered(): string {
+  const say = esc("Yeh number register nahi hai. Website par apna naam, mobile number aur PIN save kijiye, phir call kijiye.");
+  return `<?xml version="1.0" encoding="UTF-8"?><Response><Speak language="hi-IN">${say}</Speak><Hangup/></Response>`;
 }
 
 export function plivoOrigin(req: Request): string {

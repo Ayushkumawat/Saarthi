@@ -159,6 +159,10 @@ function isGenericBill(text: string): boolean {
   return /\bbill\b|bharna|bhar do|bhugtan|payment/.test(text);
 }
 
+function wantsCapabilities(text: string): boolean {
+  return /kya kar sakti|kya kya kar|what can you|kaunse kaam|kya karoge|what do you do/.test(text.toLowerCase());
+}
+
 function isUnsupported(text: string): boolean {
   return /\b(flight|train|ticket|loan|hotel|pizza|weather|mausam|movie|cricket)\b/.test(text);
 }
@@ -349,6 +353,7 @@ function onListen(session: Session, said: string): Turn {
   const book = lines(session.lang);
   if (!user) return speak(session, book.unknown, {}, { end: true });
   if (isFiller(said)) return speak(session, book.whatNow, { step: "listen" });
+  if (wantsCapabilities(said)) return speak(session, `${book.canDo} ${book.whatNow}`, { step: "listen" });
   if (isUnsupported(said)) return speak(session, `${book.cannot} ${book.canDo}`, { step: "listen", pending: null });
   if (isBalance(said)) return speak(session, book.balance(session.balance), { step: "listen" });
   if (isUpcoming(said)) return speak(session, book.upcoming(upcomingText(user, session.lang)), { step: "listen" });

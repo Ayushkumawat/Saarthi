@@ -1,5 +1,6 @@
 import { phoneTail } from "@/lib/data";
 import { plivoOrigin } from "@/lib/plivo-xml";
+import { rememberCaller } from "@/lib/registry";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ function e164(digits: string): string {
 }
 
 export async function POST(req: Request): Promise<Response> {
-  const body = (await req.json().catch(() => null)) as { to?: string } | null;
+  const body = (await req.json().catch(() => null)) as { to?: string; name?: string; balance?: number } | null;
   const tail = phoneTail(String(body?.to || ""));
   if (tail.length !== 10) {
     return Response.json({ ok: false, error: "Enter a 10-digit mobile number." }, { status: 400 });
@@ -24,6 +25,13 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const origin = plivoOrigin(req);
+  const name = String(body?.name || "").trim();
+  const balance = Number(body?.balance ?? 2000);
+  if (name.length >= 2) rememberCaller({ name, phone: tail, balance: Number.isFinite(balance) ? balance : 2000 });
+  const answer = new URL(`${origin}/api/plivo/answer`);
+  answer.searchParams.set("phone", tail);
+  if (name.length >= 2) answer.searchParams.set("name", name);
+  answer.searchParams.set("balance", String(Number.isFinite(balance) ? balance : 2000));
   let placed = false;
   try {
     const res = await fetch(`https://api.plivo.com/v1/Account/${encodeURIComponent(id)}/Call/`, {
@@ -35,7 +43,7 @@ export async function POST(req: Request): Promise<Response> {
       body: JSON.stringify({
         from: e164(from),
         to: e164(tail),
-        answer_url: `${origin}/api/plivo/answer`,
+        answer_url: answer.toString(),
         answer_method: "POST",
         hangup_url: `${origin}/api/plivo/hangup`,
         hangup_method: "POST",
